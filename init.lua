@@ -245,7 +245,28 @@ require("lazy").setup({
 			-- error on every buffer. Buffers opened while their parser was still
 			-- being built are attached afterwards.
 			local requested = {}
+			local build_warned = false
+			local function can_build()
+				local compilers = { "cc", "gcc", "clang", "cl", "zig" }
+				local has_compiler = vim.iter(compilers):any(function(name)
+					return vim.fn.executable(name) == 1
+				end)
+				if vim.fn.executable("tree-sitter") == 1 and has_compiler then
+					return true
+				end
+				if not build_warned then
+					build_warned = true
+					vim.notify(
+						"Treesitter parsers are not installed: they need the tree-sitter CLI and a C compiler on PATH. See :CheckDeps.",
+						vim.log.levels.WARN
+					)
+				end
+				return false
+			end
 			local function install(langs)
+				if not can_build() then
+					return
+				end
 				langs = vim.tbl_filter(function(lang)
 					return not requested[lang]
 				end, langs)
