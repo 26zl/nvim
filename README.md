@@ -53,6 +53,8 @@ automatically.
   **PowerShell 7** (`pwsh`). `gopls`, `nil` and `powershell_es` are skipped when their
   toolchain is missing; the Node and Python ones report the failure in `:Mason`.
 
+Without the tree-sitter CLI and a C compiler, Neovim warns once and skips the parser installs instead of failing for every language.
+
 Run **`:CheckDeps`** inside Neovim for a line-by-line report of which of these
 programs are actually on `PATH` — a gap shows up there instead of as a Treesitter
 parser that never compiles or a `:Mason` build that quietly failed. `:checkhealth`
@@ -202,3 +204,17 @@ any local changes.
 Neovim and Vim use persistent undo, which can retain earlier contents of edited
 files locally. Use `:setlocal noundofile` before editing sensitive material when
 that retention is undesirable.
+
+## Uninstall
+
+Move the config directory away (or restore a backup, see above) and delete what
+Neovim kept for it. The installers write nothing else.
+
+```sh
+rm -rf ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim   # Linux / macOS / WSL
+rm -f ~/.vimrc                                                                 # only if you installed the Vim companion
+```
+
+```powershell
+Remove-Item -Recurse -Force $env:LOCALAPPDATA\nvim, $env:LOCALAPPDATA\nvim-data   # Windows
+```
